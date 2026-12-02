@@ -15,6 +15,20 @@ Features: `filters` (default) adds the typed built-in filter constructors in `co
 
 Requires macOS 11 or later, the Swift bridge's deployment target. APIs from later releases check the OS at run time: `CIKernel::kernels_from_metal_source` returns `CIError::Unsupported` before macOS 12, and the gain-map and headroom helpers (macOS 15 and 26) return the input image unchanged, or `0.0` for the headroom getters, on older systems.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 11.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=11.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "11.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Highlights
 
 - `CIImage` constructors from file paths, encoded bytes, `CGImage`, `CVPixelBuffer`, `IOSurface`, colors, and typed bitmap buffers via `CIFormat` / `CIColorSpace`
